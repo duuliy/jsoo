@@ -1439,7 +1439,7 @@
       return matrix
     };
 
-   // 16. 最接近的三数之和
+   // 16. 最接近的三数之和 可作为面试模板题
     /** 
    * @param {number[]} nums
    * @param {number} target
@@ -1469,6 +1469,47 @@
           } else {
             return target
           }
+        }
+      }
+
+      return result
+    }
+
+    // 优化版：在原双指针基础上增加剪枝与去重
+    // 1. 固定第一位后，用当前区间的最小/最大可能和与 target 比较，提前 break/continue，省去大量无效双指针循环
+    // 2. 跳过重复的第一个数，避免重复计算
+    // 3. 和恰好等于 target 时直接返回（差为 0 不可能更小）
+    var threeSumClosest2 = function (nums, target) {
+      const n = nums.length
+      nums.sort((a, b) => a - b)
+      let result = nums[0] + nums[1] + nums[2]
+
+      for (let i = 0; i < n - 2; i++) {
+        // 去重：第一个数重复时结果必然重复
+        if (i > 0 && nums[i] === nums[i - 1]) continue
+
+        // 剪枝1：当前能取到的最小和已 >= target，往后只会更大，比较一次后直接结束
+        const minSum = nums[i] + nums[i + 1] + nums[i + 2]
+        if (minSum >= target) {
+          if (Math.abs(minSum - target) < Math.abs(result - target)) result = minSum
+          break
+        }
+
+        // 剪枝2：当前能取到的最大和仍 < target，固定 i 后不可能更接近，直接看下一个 i
+        const maxSum = nums[i] + nums[n - 2] + nums[n - 1]
+        if (maxSum < target) {
+          if (Math.abs(maxSum - target) < Math.abs(result - target)) result = maxSum
+          continue
+        }
+
+        let left = i + 1, right = n - 1
+        while (left < right) {
+          const total = nums[i] + nums[left] + nums[right]
+          if (total === target) return target
+
+          if (Math.abs(total - target) < Math.abs(result - target)) result = total
+
+          total > target ? right-- : left++
         }
       }
 
