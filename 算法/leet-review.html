@@ -1551,6 +1551,31 @@
       return results
     }
 
+    // 优化版：顺次数总共只有 2~9 位共 36 个，直接在 "123456789" 上滑动窗口枚举即可
+    // 1. 不再按位拼字符串再转换，slice 后直接转数字，省掉内层 while 循环
+    // 2. 同一长度内 start 递增则数值必然递增，一旦 > high 立即 break，后面的都不用看
+    // 3. 若该长度最小的顺次数都 > high，则更长的长度只会更大，直接退出外层循环
+    // 4. 若该长度最大的顺次数仍 < low，整段长度跳过
+    var sequentialDigits2 = function (low, high) {
+      const S = '123456789'
+      const minLen = String(low).length
+      const maxLen = String(high).length
+      const results = []
+
+      for (let len = minLen; len <= maxLen; len++) {
+        if (Number(S.slice(0, len)) > high) break      // 该长度最小值已超上界，更长更不可能
+        if (Number(S.slice(9 - len)) < low) continue   // 该长度最大值仍小于下界，整段跳过
+
+        for (let start = 0; start + len <= 9; start++) {
+          const num = Number(S.slice(start, start + len))
+          if (num > high) break
+          if (num >= low) results.push(num)
+        }
+      }
+
+      return results
+    }
+
     // 873. 最长的斐波那契子序列的长度
 
     /**
